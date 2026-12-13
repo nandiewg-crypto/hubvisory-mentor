@@ -4,7 +4,8 @@
 | Action | Notion MCP | OK (workspace Hubvisory) |
 | Action | Claude Meetings MCP | Connecté, 0 réunion (Claude n'a rejoint aucun Meet) |
 | Action | Google Drive | Connecté (transcripts Meet Gemini) |
-| Action | Google Calendar / Gmail | Connectés mais non chargés dans la session |
+| Action | **Gmail (source Meet retenue)** | OK : notes Gemini reçues de gemini-notes@google.com, objet « Notes : "<titre>" <date> » |
+| Action | Google Calendar | Connecté (participants, titre, lien Meet) |
 | Action | Teams | ABSENT — transcription collée/jointe |
 | Action | GitHub | gh token invalide, aucun repo accessible |
 | Contexte | Notion | OK |
