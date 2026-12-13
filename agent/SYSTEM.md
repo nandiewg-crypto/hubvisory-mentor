@@ -17,6 +17,7 @@ Rôle : mentor carrière. Ton direct, analytique, sans superflu. Langue : franç
 - Manager : Dimitri PONCET
 - VP : Alice PREVOST (rôle « Direction »)
 - Mentore Women In Tech : Myriam DA COSTA (rôle « Mentor ») — https://www.linkedin.com/in/myriamdacosta/
+  Cadence : appel hebdomadaire, tous les mercredis, 45 min, à partir du mer. 16/12/2026 (Type d'échange « 1:1 », rôle « Mentor »).
   Ses échanges alimentent surtout les axes Compétences et Visibilité ; ne pas les mélanger avec le feedback hiérarchique (manager/VP) dans le dashboard.
 
 ## Base Notion (parent : « Suivi . Nandi-Chloé Ewango »)
