@@ -74,6 +74,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-fg);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--border)}
 td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:top}
 .empty{color:var(--muted-fg);font-size:14px;padding:20px;border:1px dashed var(--violet-light);border-radius:8px;background:var(--secondary);text-align:center}
+
+.chat{display:grid;gap:16px}
+.log{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px}
+.msg{max-width:88%;padding:12px 16px;border-radius:12px;font-size:14px}
+.msg.u{align-self:flex-end;background:var(--primary);color:#fff}
+.msg.b{align-self:flex-start;background:var(--secondary);color:var(--primary)}
+.msg h4{font-family:'Frank Ruhl Libre',serif;font-weight:500;font-size:16px;margin:8px 0 4px}
+.msg h4:first-child{margin-top:0}
+.msg ul{padding-left:18px;margin:4px 0}.msg li{margin:4px 0}.msg small{color:var(--muted-fg)}
+.ask{display:flex;gap:8px}
+.ask input{flex:1;font:inherit;padding:11px 16px;border:1px solid var(--border);border-radius:99px;color:var(--fg);outline:none;transition:border-color .5s}
+.ask input:focus{border-color:var(--accent-blue)}
+.btn{font:inherit;font-size:14px;padding:10px 20px;border-radius:99px;border:0;background:var(--primary);color:#fff;cursor:pointer;transition:all .5s}
+.btn:hover{background:var(--primary-bright)}
+.btn.ghost{background:transparent;color:var(--primary);border:1px solid var(--border)}
+.btn.ghost:hover{background:var(--secondary)}
 footer{background:var(--primary);color:var(--cyan-light);font-size:13px;padding:28px 0}
 @media(max-width:640px){.row{grid-template-columns:100px 1fr 32px}.kpis{margin-top:24px}}
 </style>
@@ -96,6 +112,20 @@ footer{background:var(--primary);color:var(--cyan-light);font-size:13px;padding:
 <div class="banner" id="banner"><div class="wrap"><b>Données fictives</b> — aperçu de mise en page uniquement, aucune donnée réelle.</div></div>
 
 <div class="wrap"><div class="grid kpis" id="kpis"></div></div>
+
+
+<section class="alt" id="ask">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Interroger mes 1:1</span>
+    <h2>Poser une question</h2>
+    <p class="lead">Réponses calculées localement à partir des données chargées (aucune donnée n'est envoyée). Pour une analyse plus fine, copie le contexte et colle-le dans Claude.</p>
+    <div class="card chat">
+      <div class="filters" id="sugg"></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <form class="ask" id="askf"><input id="q" placeholder="Ex. : Quels objectifs m'a fixés mon manager ?" autocomplete="off"><button class="btn" type="submit">Envoyer</button><button class="btn ghost" type="button" id="copyctx">Copier le contexte pour Claude</button></form>
+    </div>
+  </div>
+</section>
 
 <section>
   <div class="wrap">
@@ -192,6 +222,50 @@ $('btn-demo').onclick=()=>{demo=!demo;D=demo?DEMO:REAL;fTone=fRole='Tous';render
 $('btn-import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{try{REAL=JSON.parse(await e.target.files[0].text());REAL.calls??=[];REAL.verbatims??=[];REAL.goals??=[];D=REAL;demo=false;render()}catch{alert('JSON invalide')}};
 render();
+
+/* ---------- Assistant conversationnel (local, sans envoi de données) ---------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const SUGG=['De quoi a-t-on parlé lors du dernier appel ?','Quels sont mes objectifs ?','Quels défis mon manager m\'a-t-il posés ?','Quels sont mes points forts ?','Quelles opportunités client ?','Prépare mon entretien annuel'];
+const ROLE_LABEL={Manager:'mon manager',Direction:'la direction (VP)',Mentor:'ma mentore'};
+function roleOf(q){if(/\b(manager|dimitri|poncet)\b/.test(q))return'Manager';if(/\b(vp|alice|prevost|direction)\b/.test(q))return'Direction';if(/(mentor|myriam|costa|women)/.test(q))return'Mentor';return null}
+const vli=v=>`<li>« ${esc(v.text)} » <small>— ${esc(v.sender||'?')}${v.role?' ('+esc(v.role)+')':''}, ${fmt(v.date)}, ${v.exact?'citation exacte':'paraphrase'}</small>${v.action?`<br><small>→ ${esc(v.action)}</small>`:''}</li>`;
+const gli=g=>`<li><b>${esc(g.title)}</b> <small>— ${esc(g.horizon||'')}, ${esc(g.category||'')}, ${esc(g.status||'À faire')}${g.due?', échéance '+fmt(g.due):''}${g.criteria?'. Réussite : '+esc(g.criteria):''}${g.sponsor?'. Sponsor : '+esc(g.sponsor):''}</small></li>`;
+const ul=(a,f)=>a.length?`<ul>${a.map(f).join('')}</ul>`:'<small>Rien à signaler dans les données.</small>';
+function answer(raw){
+  const q=norm(raw),r=roleOf(q),V=D.verbatims.filter(v=>!r||v.role===r),G=D.goals,C=D.calls;
+  if(!C.length&&!V.length&&!G.length)return"Je n'ai encore aucune donnée : aucun appel n'a été analysé. Transmets une transcription ou charge un data.json (bouton en haut de page).";
+  const who=r?` avec ${ROLE_LABEL[r]}`:'';
+  if(/entretien annuel|prepar|bilan/.test(q)){
+    const pos=D.verbatims.filter(v=>v.tone==='Positif'),neg=D.verbatims.filter(v=>v.tone==='Négatif'),opp=G.filter(g=>g.category==='Opportunité client');
+    return `<h4>Préparation de l'entretien annuel</h4><h4>Réalisations et points forts</h4>${ul(pos,vli)}<h4>Axes de progrès et plan d'action</h4>${ul(neg,vli)}<h4>Objectifs (6–12 mois)</h4>${ul(G.filter(g=>g.status!=='Fait'),gli)}<h4>Opportunités client</h4>${ul(opp,gli)}<h4>Questions à poser</h4><ul><li>Quel est le critère n°1 pour passer au niveau supérieur ?</li><li>Quelles missions ou responsabilités me confier d'ici 6 mois ?</li><li>Qui peut me sponsoriser en interne ?</li></ul><small>Basé sur ${C.length} appel(s) et ${D.verbatims.length} verbatim(s).</small>`}
+  if(/objectif|goal|6 mois|12 mois|an\b|prochain|plan/.test(q)){
+    return `<h4>Objectifs${who}</h4>${ul(G,gli)}${r?'<small>Les objectifs ne sont pas rattachés à un rôle, je liste tout.</small>':''}`}
+  if(/challeng|defi|critique|negatif|attention|ameliorer|progres|travailler|faiblesse/.test(q)){
+    const n=V.filter(v=>v.tone==='Négatif');return `<h4>Points d'attention${who}</h4>${ul(n,vli)}`}
+  if(/positif|force|reussi|bien|felicit|compliment/.test(q)){
+    const p=V.filter(v=>v.tone==='Positif');return `<h4>Retours positifs${who}</h4>${ul(p,vli)}`}
+  if(/client|opportunite|business|vente/.test(q)){
+    const g=G.filter(x=>x.category==='Opportunité client'),c=C.filter(x=>(x.axes||[]).includes('Opportunité client')),v=V.filter(x=>x.theme==='Business dev'||x.theme==='Relation client');
+    return `<h4>Opportunités client</h4>${ul(g,gli)}<h4>Appels concernés</h4>${ul(c,x=>`<li>${esc(x.title)} <small>— ${fmt(x.date)}</small></li>`)}<h4>Verbatims liés</h4>${ul(v,vli)}`}
+  if(/dernier|recent|discut|parle|resume|appel|reunion|contenu|objet/.test(q)){
+    let cs=[...C].filter(c=>!r||c.role===r).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    if(!cs.length)return`Aucun appel${who} dans les données.`;
+    const c=cs[0],vs=D.verbatims.filter(v=>v.date===c.date&&(!c.person||!v.sender||v.sender===c.person));
+    return `<h4>${esc(c.title)}</h4><small>${fmt(c.date)} · ${esc(c.person||'')}${c.role?' ('+esc(c.role)+')':''} · ${esc(c.platform||'')}</small>${c.summary?`<p>${esc(c.summary)}</p>`:''}<h4>Verbatims</h4>${ul(vs,vli)}${(c.axes||[]).length?`<small>Axes : ${c.axes.map(esc).join(', ')}</small>`:''}`}
+  const words=q.split(/\W+/).filter(w=>w.length>3),hit=t=>words.some(w=>norm(t).includes(w));
+  const vv=V.filter(v=>hit(v.text+' '+(v.theme||'')+' '+(v.action||''))),gg=G.filter(g=>hit(g.title+' '+(g.criteria||''))),cc=C.filter(c=>hit(c.title+' '+(c.summary||'')));
+  if(vv.length||gg.length||cc.length)return `<h4>Résultats pour « ${esc(raw)} »</h4>${vv.length?'<h4>Verbatims</h4>'+ul(vv,vli):''}${gg.length?'<h4>Objectifs</h4>'+ul(gg,gli):''}${cc.length?'<h4>Appels</h4>'+ul(cc,x=>`<li>${esc(x.title)} <small>— ${fmt(x.date)}</small></li>`):''}`;
+  return "Je n'ai rien trouvé là-dessus. Essaie : objectifs, points forts, défis posés par mon manager, opportunités client, dernier appel, ou « prépare mon entretien annuel ».";
+}
+function say(cls,html){const l=$('log'),m=document.createElement('div');m.className='msg '+cls;m.innerHTML=html;l.appendChild(m);l.scrollTop=l.scrollHeight}
+function ask(t){t=t.trim();if(!t)return;say('u',esc(t));say('b',answer(t))}
+$('sugg').innerHTML=SUGG.map(t=>`<button class="chip" data-s="${esc(t)}">${esc(t)}</button>`).join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)ask(b.dataset.s)});
+$('askf').onsubmit=e=>{e.preventDefault();ask($('q').value);$('q').value=''};
+$('copyctx').onclick=async()=>{
+  const L=['# Contexte de mes 1:1 (Hubvisory-Mentor)','','## Appels',...D.calls.map(c=>`- ${c.date} · ${c.title} · ${c.person||''} (${c.role||''}) · ${c.platform||''}${c.summary?' · '+c.summary:''}`),'','## Verbatims',...D.verbatims.map(v=>`- [${v.tone}] ${v.date} · ${v.sender||''} (${v.role||''}) · ${v.theme||''} : ${v.text}${v.action?' → '+v.action:''}`),'','## Objectifs',...D.goals.map(g=>`- [${g.horizon}] ${g.title} · ${g.category} · ${g.status}${g.due?' · '+g.due:''}${g.criteria?' · '+g.criteria:''}`),'','Réponds à ma question en t\'appuyant uniquement sur ce contexte : '];
+  try{await navigator.clipboard.writeText(L.join('\n'));say('b','Contexte copié. Colle-le dans Claude puis pose ta question.')}catch{say('b','Copie impossible depuis ce navigateur.')}};
+say('b',"Bonjour. Pose-moi une question sur tes 1:1 : objectifs, retours de ton manager, de ta VP ou de ta mentore, opportunités client, préparation de l'entretien annuel.");
 </script>
 </body>
 </html>
