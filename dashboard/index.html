@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hubvisory-Mentor · Dashboard carrière</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#161F40; --secondary:#E9EBFB; --accent:#066968; --muted:#F1F2F4; --muted-fg:#6B7280;
+  --fg:#1E2A4D; --border:#E5E7EB; --destructive:#EF4444; --accent-blue:#4C7CFF; --blue-wash:#DEE7FF;
+  --primary-bright:#21439D; --accent-blue-light:#4590FF; --violet-light:#B1B7F1; --cyan-light:#C2F3FF;
+  --shadow:0 1px 3px rgba(22,31,64,.04),0 1px 2px rgba(22,31,64,.02);
+  --shadow-hover:0 8px 24px rgba(22,31,64,.08),0 2px 8px rgba(22,31,64,.04);
+}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Inter',sans-serif;color:var(--fg);background:#fff;font-size:15px;line-height:1.55}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;font-weight:600;letter-spacing:-.01em;color:var(--primary)}
+h3{font-weight:500}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.08em}
+.eyebrow i{width:8px;height:8px;border-radius:99px;background:var(--accent-blue);border:1px solid var(--blue-wash);display:inline-block}
+.dark .eyebrow i{border-color:var(--primary-bright)}
+header.dark{background:var(--primary);color:#fff;padding:56px 0 48px;position:relative;overflow:hidden}
+header.dark::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent-blue)}
+header h1{color:#fff;font-size:clamp(34px,5vw,52px);margin:14px 0 8px}
+header p{color:var(--cyan-light);max-width:720px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px;align-items:center}
+.pill{font-size:13px;padding:8px 16px;border-radius:99px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;transition:all .5s;font-family:inherit}
+.pill:hover{background:#fff;color:var(--primary)}
+.pill.on{background:#fff;color:var(--primary)}
+.banner{display:none;background:var(--blue-wash);color:var(--primary);font-size:13px;padding:10px 0;border-bottom:1px solid var(--border)}
+.banner.show{display:block}
+section{padding:56px 0}
+section.alt{background:var(--muted)}
+section h2{font-size:clamp(26px,3.4vw,36px);margin:10px 0 6px}
+section .lead{color:var(--muted-fg);max-width:680px;margin-bottom:28px}
+.grid{display:grid;gap:24px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:32px}
+.card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:24px;box-shadow:var(--shadow);transition:box-shadow .5s}
+.card:hover{box-shadow:var(--shadow-hover)}
+.kpi .v{font-family:'Frank Ruhl Libre',serif;font-size:44px;font-weight:600;color:var(--primary);line-height:1.1}
+.kpi .l{font-size:13px;color:var(--muted-fg);margin-top:4px}
+.two{grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.card h3{font-size:20px;margin-bottom:4px}
+.card .sub{font-size:13px;color:var(--muted-fg);margin-bottom:18px}
+.bar{display:flex;height:14px;border-radius:99px;overflow:hidden;background:var(--muted)}
+.bar span{display:block;height:100%;transition:width .5s}
+.pos{background:var(--accent)}.neg{background:var(--destructive)}.neu{background:var(--muted-icon,#8C9BA8)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;margin-top:12px}
+.legend b{font-weight:600}
+.dot{display:inline-block;width:9px;height:9px;border-radius:99px;margin-right:6px}
+.row{display:grid;grid-template-columns:150px 1fr 40px;gap:12px;align-items:center;margin:10px 0;font-size:13px}
+.row .n{text-align:right;color:var(--muted-fg)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{font-size:13px;padding:6px 14px;border-radius:99px;border:1px solid var(--border);background:#fff;color:var(--fg);cursor:pointer;font-family:inherit;transition:all .5s}
+.chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.verb{border-left:3px solid var(--border);padding:12px 16px;margin-bottom:12px;background:#fff;border-radius:0 8px 8px 0;border-top:1px solid var(--border);border-right:1px solid var(--border);border-bottom:1px solid var(--border)}
+.verb.pos-b{border-left-color:var(--accent)}.verb.neg-b{border-left-color:var(--destructive)}.verb.neu-b{border-left-color:#8C9BA8}
+.verb q{display:block;font-family:'Frank Ruhl Libre',serif;font-size:18px;color:var(--primary);quotes:"« " " »"}
+.verb .m{font-size:12px;color:var(--muted-fg);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.verb .a{font-size:13px;margin-top:8px;color:var(--accent)}
+.tag{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:rgba(69,144,255,.1);color:var(--accent-blue-light)}
+.horizons{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.col h3{font-size:18px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.col h3 small{font-family:'Inter';font-size:12px;color:var(--muted-fg);font-weight:400}
+.goal{background:#fff;border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.goal b{display:block;color:var(--primary);font-weight:500;margin-bottom:6px}
+.goal .m{font-size:12px;color:var(--muted-fg);margin-top:8px}
+.st{font-size:11px;padding:3px 9px;border-radius:99px;font-weight:500}
+.st.todo{background:var(--muted);color:var(--muted-fg)}.st.doing{background:var(--blue-wash);color:var(--primary-bright)}.st.done{background:var(--accent);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted-fg);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--border)}
+td{padding:12px 10px;border-bottom:1px solid var(--border);vertical-align:top}
+.empty{color:var(--muted-fg);font-size:14px;padding:20px;border:1px dashed var(--violet-light);border-radius:8px;background:var(--secondary);text-align:center}
+footer{background:var(--primary);color:var(--cyan-light);font-size:13px;padding:28px 0}
+@media(max-width:640px){.row{grid-template-columns:100px 1fr 32px}.kpis{margin-top:24px}}
+</style>
+</head>
+<body>
+
+<header class="dark">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Hubvisory-Mentor</span>
+    <h1>Ma progression chez Hubvisory</h1>
+    <p>Feedback loop issu de mes échanges (manager, VP, mentore) et objectifs actionnables à 6–12 mois.</p>
+    <div class="meta">
+      <span id="updated" style="font-size:13px;color:var(--cyan-light)"></span>
+      <button class="pill" id="btn-import">Importer data.json</button>
+      <button class="pill" id="btn-demo">Aperçu avec données fictives</button>
+      <input type="file" id="file" accept="application/json" hidden>
+    </div>
+  </div>
+</header>
+<div class="banner" id="banner"><div class="wrap"><b>Données fictives</b> — aperçu de mise en page uniquement, aucune donnée réelle.</div></div>
+
+<div class="wrap"><div class="grid kpis" id="kpis"></div></div>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Feedback loop</span>
+    <h2>Ce que l'on me dit</h2>
+    <p class="lead">Verbatims classés positif, négatif, neutre. Le feedback hiérarchique (manager, VP) est séparé des retours de mentorat.</p>
+    <div class="grid two">
+      <div class="card"><h3>Répartition globale</h3><div class="sub">Tonalité de tous les verbatims</div><div id="tone-global"></div></div>
+      <div class="card"><h3>Par interlocuteur</h3><div class="sub">Qui me donne quel type de feedback</div><div id="tone-person"></div></div>
+      <div class="card"><h3>Par thème</h3><div class="sub">Livrables, posture, relation client, leadership…</div><div id="tone-theme"></div></div>
+      <div class="card"><h3>Points à travailler</h3><div class="sub">Verbatims négatifs avec une action associée</div><div id="neg-actions"></div></div>
+    </div>
+    <h3 style="font-size:24px;margin:40px 0 14px">Verbatims</h3>
+    <div class="filters" id="filters"></div>
+    <div id="verbs"></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Apprentissages actionnables</span>
+    <h2>Objectifs à 6 mois – 1 an</h2>
+    <p class="lead">Chaque objectif vient d'un appel : horizon, catégorie, critère de réussite, sponsor.</p>
+    <div class="grid horizons" id="horizons"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>Historique</span>
+    <h2>Appels analysés</h2>
+    <p class="lead">Chaque ligne correspond à une page de la base Notion « Mentor – Appels ».</p>
+    <div class="card" style="padding:12px 16px;overflow-x:auto" id="calls"></div>
+  </div>
+</section>
+
+<footer><div class="wrap">Source : bases Notion Mentor – Appels, Verbatims, Objectifs &amp; Actions. Mise à jour par l'agent Hubvisory-Mentor (boucle ReAct : requête Notion → observation → agrégation).</div></footer>
+
+<script id="data" type="application/json">{"updated":null,"calls":[],"verbatims":[],"goals":[]}</script>
+<script>
+const DEMO={updated:"2026-12-13",calls:[
+{title:"Point mensuel (fictif)",date:"2026-12-03",person:"Interlocuteur A",role:"Manager",platform:"Google Meet",type:"1:1",axes:["Amélioration mission","Interne"]},
+{title:"Échange mentorat (fictif)",date:"2026-12-08",person:"Interlocuteur B",role:"Mentor",platform:"Google Meet",type:"1:1",axes:["Compétences","Visibilité"]},
+{title:"Point direction (fictif)",date:"2026-12-10",person:"Interlocuteur C",role:"Direction",platform:"Teams",type:"1:1",axes:["Opportunité client"]}],
+verbatims:[
+{text:"Exemple de feedback positif sur la clarté des livrables.",tone:"Positif",theme:"Livrables",sender:"Interlocuteur A",role:"Manager",date:"2026-12-03",exact:false},
+{text:"Exemple de point d'attention sur la prise de recul stratégique.",tone:"Négatif",theme:"Leadership",sender:"Interlocuteur A",role:"Manager",date:"2026-12-03",exact:false,action:"Préparer une note de cadrage trimestrielle"},
+{text:"Exemple de conseil neutre sur le réseau interne.",tone:"Neutre",theme:"Posture",sender:"Interlocuteur B",role:"Mentor",date:"2026-12-08",exact:false},
+{text:"Exemple de retour positif sur l'expertise IA.",tone:"Positif",theme:"Expertise IA",sender:"Interlocuteur C",role:"Direction",date:"2026-12-10",exact:false}],
+goals:[
+{title:"Objectif immédiat (fictif)",horizon:"Immédiat (< 1 mois)",category:"Amélioration mission",status:"En cours",due:"2027-01-10",criteria:"Critère de réussite exemple",sponsor:"Interlocuteur A"},
+{title:"Objectif 6 mois (fictif)",horizon:"6 mois",category:"Compétences",status:"À faire",due:"2027-06-30",criteria:"Critère de réussite exemple",sponsor:"Interlocuteur B"},
+{title:"Objectif 12 mois (fictif)",horizon:"12 mois",category:"Opportunité client",status:"À faire",due:"2027-12-15",criteria:"Critère de réussite exemple",sponsor:"Interlocuteur C"}]};
+
+let REAL=JSON.parse(document.getElementById('data').textContent), D=REAL, demo=false, fTone='Tous', fRole='Tous';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TONES=[['Positif','pos'],['Négatif','neg'],['Neutre','neu']];
+const empty=t=>`<div class="empty">${t}</div>`;
+const fmt=d=>d?new Date(d).toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}):'—';
+
+function bar(c){const t=c.Positif+c['Négatif']+c.Neutre;if(!t)return '<div class="bar"></div>';
+  return `<div class="bar" role="img" aria-label="${c.Positif} positifs, ${c['Négatif']} négatifs, ${c.Neutre} neutres">${TONES.map(([k,cl])=>`<span class="${cl}" style="width:${c[k]/t*100}%"></span>`).join('')}</div>`}
+const count=a=>a.reduce((c,v)=>(c[v.tone]=(c[v.tone]||0)+1,c),{Positif:0,'Négatif':0,Neutre:0});
+function groupRows(vs,key){const g={};vs.forEach(v=>{const k=v[key]||'Autre';(g[k]=g[k]||[]).push(v)});
+  const e=Object.entries(g).sort((a,b)=>b[1].length-a[1].length);
+  return e.length?e.map(([k,a])=>`<div class="row"><span>${esc(k)}</span>${bar(count(a))}<span class="n">${a.length}</span></div>`).join(''):empty('Pas encore de verbatims.')}
+
+function render(){
+  const V=D.verbatims, G=D.goals, C=D.calls, c=count(V), tot=V.length;
+  $('updated').textContent=D.updated?'Mis à jour le '+fmt(D.updated):'Base vide : en attente du premier appel analysé';
+  $('banner').classList.toggle('show',demo);
+  $('btn-demo').classList.toggle('on',demo);
+  $('btn-demo').textContent=demo?'Revenir aux données réelles':'Aperçu avec données fictives';
+  const doing=G.filter(g=>g.status==='En cours').length, done=G.filter(g=>g.status==='Fait').length;
+  $('kpis').innerHTML=[[C.length,'appels analysés'],[tot,'verbatims'],[tot?Math.round(c.Positif/tot*100)+' %':'—','de feedback positif'],[`${done}/${G.length}`,'objectifs atteints · '+doing+' en cours']]
+    .map(([v,l])=>`<div class="card kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+  $('tone-global').innerHTML=tot?bar(c)+`<div class="legend">${TONES.map(([k,cl])=>`<span><i class="dot ${cl}"></i><b>${c[k]}</b> ${k.toLowerCase()}${c[k]>1&&k!=='Neutre'?'s':''}</span>`).join('')}</div>`:empty('Aucun verbatim pour l\'instant.');
+  $('tone-person').innerHTML=groupRows(V,'role');
+  $('tone-theme').innerHTML=groupRows(V,'theme');
+  const neg=V.filter(v=>v.tone==='Négatif');
+  $('neg-actions').innerHTML=neg.length?neg.map(v=>`<div style="margin-bottom:12px;font-size:14px"><b style="font-weight:500">${esc(v.theme||'')}</b> · ${esc(v.text)}<div style="color:var(--accent);font-size:13px">${v.action?'→ '+esc(v.action):'→ action à définir'}</div></div>`).join(''):empty('Aucun point négatif remonté.');
+  const roles=['Tous',...new Set(V.map(v=>v.role).filter(Boolean))];
+  $('filters').innerHTML=['Tous','Positif','Négatif','Neutre'].map(t=>`<button class="chip ${fTone===t?'on':''}" data-t="${t}">${t}</button>`).join('')+'<span style="width:12px"></span>'+roles.map(r=>`<button class="chip ${fRole===r?'on':''}" data-r="${esc(r)}">${esc(r)}</button>`).join('');
+  const shown=V.filter(v=>(fTone==='Tous'||v.tone===fTone)&&(fRole==='Tous'||v.role===fRole));
+  $('verbs').innerHTML=shown.length?shown.map(v=>`<div class="verb ${{Positif:'pos-b','Négatif':'neg-b',Neutre:'neu-b'}[v.tone]||''}"><q>${esc(v.text)}</q><div class="m"><span class="tag">${esc(v.tone)}</span><span>${esc(v.sender||'')}${v.role?' · '+esc(v.role):''}</span><span>${fmt(v.date)}</span>${v.theme?`<span>${esc(v.theme)}</span>`:''}<span>${v.exact?'citation exacte':'paraphrase'}</span></div>${v.action?`<div class="a">→ ${esc(v.action)}</div>`:''}</div>`).join(''):empty('Aucun verbatim pour ce filtre.');
+  const H=['Immédiat (< 1 mois)','3 mois','6 mois','12 mois'], ST={'À faire':'todo','En cours':'doing','Fait':'done'};
+  $('horizons').innerHTML=H.map(h=>{const a=G.filter(g=>g.horizon===h);
+    return `<div class="col"><h3>${h}<small>${a.length}</small></h3>${a.length?a.map(g=>`<div class="goal"><b>${esc(g.title)}</b><span class="tag">${esc(g.category||'')}</span> <span class="st ${ST[g.status]||'todo'}">${esc(g.status||'À faire')}</span>${g.criteria?`<div class="m">Réussite : ${esc(g.criteria)}</div>`:''}<div class="m">${g.due?'Échéance '+fmt(g.due):''}${g.sponsor?' · Sponsor : '+esc(g.sponsor):''}</div></div>`).join(''):empty('Aucun objectif')}</div>`}).join('');
+  $('calls').innerHTML=C.length?`<table><thead><tr><th>Date</th><th>Appel</th><th>Interlocuteur</th><th>Plateforme</th><th>Axes</th></tr></thead><tbody>${[...C].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`<tr><td>${fmt(x.date)}</td><td>${esc(x.title)}</td><td>${esc(x.person||'')}${x.role?` <span class="tag">${esc(x.role)}</span>`:''}</td><td>${esc(x.platform||'')}</td><td>${(x.axes||[]).map(a=>`<span class="tag">${esc(a)}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`:empty('Aucun appel analysé. Transmets une transcription ou une réunion à Hubvisory-Mentor.');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.t)fTone=b.dataset.t;if(b.dataset.r)fRole=b.dataset.r;render()});
+$('btn-demo').onclick=()=>{demo=!demo;D=demo?DEMO:REAL;fTone=fRole='Tous';render()};
+$('btn-import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{try{REAL=JSON.parse(await e.target.files[0].text());REAL.calls??=[];REAL.verbatims??=[];REAL.goals??=[];D=REAL;demo=false;render()}catch{alert('JSON invalide')}};
+render();
+</script>
+</body>
+</html>
