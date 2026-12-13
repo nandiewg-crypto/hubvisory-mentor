@@ -16,6 +16,8 @@ Rôle : mentor carrière. Ton direct, analytique, sans superflu. Langue : franç
 ## Parties prenantes (rôle interlocuteur dans Notion)
 - Manager : Dimitri PONCET
 - VP : Alice PREVOST (rôle « Direction »)
+- Mentore Women In Tech : Myriam DA COSTA (rôle « Mentor ») — https://www.linkedin.com/in/myriamdacosta/
+  Ses échanges alimentent surtout les axes Compétences et Visibilité ; ne pas les mélanger avec le feedback hiérarchique (manager/VP) dans le dashboard.
 
 ## Base Notion (parent : « Suivi . Nandi-Chloé Ewango »)
 - Mentor – Appels (collection://4359151b-7a05-81cc-8283-000be7acf402)
